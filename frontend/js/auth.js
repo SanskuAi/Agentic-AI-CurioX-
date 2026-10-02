@@ -1,8 +1,6 @@
 // const API = "http://localhost:5000/api/auth";
 
-const API_URL = "https://YOUR-BACKEND.vercel.app";
-
-fetch(`${API_URL}/api/reports`);
+const API = "https://agentic-ai-curio-x.vercel.app";
 
 // ==================== REGISTER ====================
 
@@ -29,7 +27,7 @@ if (registerForm) {
 
             // ==================== SEND REGISTER ====================
 
-            const response = await fetch(`${API}/register`, {
+            const response = await fetch(`${API}/api/auth/register`, {
                 method: "POST",
 
                 headers: {
@@ -130,7 +128,7 @@ if (loginForm) {
 
             // ==================== SEND LOGIN ====================
 
-            const response = await fetch(`${API}/login`, {
+            const response = await fetch(`${API}/api/auth/login`, {
 
                 method: "POST",
 
