@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 
+
 const connectDB = require("./db");
 
 const authRoutes = require("./router/auth");
@@ -29,9 +30,11 @@ connectDB();
 
 // app.use(cors());
 app.use(cors({
-    origin: "https://agentic-ai-curiox-frontend.vercel.app"
+    origin: [
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ]
 }));
-
 app.use(express.json());
 
 
