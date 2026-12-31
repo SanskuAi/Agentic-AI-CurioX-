@@ -26,17 +26,28 @@ const app = express();
 connectDB();
 
 
+
 // MIDDLEWARE
 
+
 // app.use(cors());
+// app.use(cors({
+//     origin: [
+//         "http://127.0.0.1:5500",
+//         "http://localhost:5500"
+//     ]
+// }));
+// app.use(express.json());
+
+
+const cors = require("cors");
+
 app.use(cors({
-    origin: [
-        "http://127.0.0.1:5500",
-        "http://localhost:5500"
-    ]
+  origin: "https://agentic-ai-curiox-frontend.vercel.app",
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json());
-
 
 // ROUTES
 
@@ -74,7 +85,7 @@ app.get("/health", (req, res) => {
       message: "CurioX API is running"
     });
   });
-  
+
 
 // SERVER
 
