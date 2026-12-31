@@ -2,7 +2,8 @@
 
 // const API = "https://agentic-ai-curio-x.vercel.app";
 
-const API = "http://localhost:5000";
+// const API = "http://localhost:5000";
+const API = "https://agentic-ai-backend-ynr9.onrender.com";
 
 // ==================== REGISTER ====================
 
