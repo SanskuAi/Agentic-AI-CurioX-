@@ -3,7 +3,13 @@
 // const API_URL = "https://YOUR-BACKEND.vercel.app";
 // const API = "https://agentic-ai-curio-x.vercel.app";
 
-const API = "http://localhost:5000";
+
+
+// const API = "http://localhost:5000";
+const API = "https://agentic-ai-backend-ynr9.onrender.com";
+
+
+
 
 // fetch(`${API_URL}/api/reports`);
 
