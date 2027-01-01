@@ -598,9 +598,7 @@
 
 // fetch(`${API}/api/reports`);
 
-// const API = "https://agentic-ai-backend-ynr9.onrender.com/api/reports";
-const API = "https://agentic-ai-backend-ynr9.onrender.com";
-fetch(`${API}/api/reports`);
+const API = "https://agentic-ai-backend-ynr9.onrender.com/api/reports";
 
 const token = localStorage.getItem("token");
 const userData = localStorage.getItem("user");
@@ -730,46 +728,40 @@ if (reportForm) {
 
         try {
 
-            const response = await fetch(API, {
-
+            const response = await fetch(`${API}/api/reports`, {
                 method: "POST",
-
+            
                 headers: {
-                    Authorization: "Bearer " + token
+                    Authorization: `Bearer ${token}`
                 },
-
+            
                 body: formData
             });
-
-
-            const data = await response.json();
-
-            console.log("Backend response:", data);
-
-
-            // ==================== ERROR ====================
-
-            if (!response.ok) {
-
-                message.className = "error";
-
-                message.innerHTML = `
-                    <div class="error-box">
-                        <strong>Report submission failed</strong>
-                        <p>
-                            ${data.message || "Something went wrong."}
-                        </p>
-                    </div>
-                `;
-
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = "Submit Report";
-                }
-
-                return;
+            
+            const responseText = await response.text();
+            
+            console.log("REPORT STATUS:", response.status);
+            console.log("REPORT RESPONSE:", responseText);
+            
+            let data;
+            
+            try {
+                data = JSON.parse(responseText);
+            } catch (error) {
+                throw new Error(
+                    `Server returned an invalid response. HTTP ${response.status}`
+                );
             }
+            
+            if (!response.ok) {
+                throw new Error(
+                    data.message || data.error || "Report submission failed"
+                );
+            }
+            
+            console.log("REPORT SUCCESS:", data);
 
+            
 
             // ==================== AI RESULT ====================
 
