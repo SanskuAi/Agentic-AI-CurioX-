@@ -502,327 +502,332 @@
 // };
 
 
-require("dotenv").config();
-console.log("GEMINI MODEL:", process.env.GEMINI_MODEL);
 
-const { GoogleGenAI } = require("@google/genai");
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY
-});
 
 
-// ==================== WAIT FUNCTION ====================
 
-function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+// require("dotenv").config();
+// console.log("GEMINI MODEL:", process.env.GEMINI_MODEL);
 
+// const { GoogleGenAI } = require("@google/genai");
 
-// ==================== AI REPORT ANALYSIS ====================
+// const ai = new GoogleGenAI({
+//     apiKey: process.env.GEMINI_API_KEY
+// });
 
-async function analyzeReport(problem, location) {
 
-    if (!problem || !location) {
-        throw new Error("Problem and location are required");
-    }
+// // ==================== WAIT FUNCTION ====================
 
-    console.log("=================================");
-    console.log("AI REPORT ANALYSIS");
-    console.log("=================================");
-    console.log("Problem:", problem);
-    console.log("Location:", location);
+// function wait(ms) {
+//     return new Promise(resolve => setTimeout(resolve, ms));
+// }
 
 
-    // ==================== PROMPT ====================
+// // ==================== AI REPORT ANALYSIS ====================
 
-    const prompt = `
-You are an AI-powered public grievance analysis agent.
+// async function analyzeReport(problem, location) {
 
-Analyze the following citizen infrastructure complaint.
+//     if (!problem || !location) {
+//         throw new Error("Problem and location are required");
+//     }
 
-Problem:
-${problem}
+//     console.log("=================================");
+//     console.log("AI REPORT ANALYSIS");
+//     console.log("=================================");
+//     console.log("Problem:", problem);
+//     console.log("Location:", location);
 
-Location:
-${location}
 
-Your job is to understand the complaint and provide an actionable analysis.
+//     // ==================== PROMPT ====================
 
-Category must be exactly one of:
-Electrical
-Water
-Road
-Sanitation
-Other
+//     const prompt = `
+// You are an AI-powered public grievance analysis agent.
 
-Severity must be exactly one of:
-Low
-Medium
-High
+// Analyze the following citizen infrastructure complaint.
 
-Priority must be exactly one of:
-Low
-Medium
-High
+// Problem:
+// ${problem}
 
-Department must be exactly one of:
-Electrical Department
-Water Department
-Road Department
-Sanitation Department
-General Department
+// Location:
+// ${location}
 
-Generate:
+// Your job is to understand the complaint and provide an actionable analysis.
 
-1. category
-- Identify the main type of infrastructure problem.
+// Category must be exactly one of:
+// Electrical
+// Water
+// Road
+// Sanitation
+// Other
 
-2. severity
-- Estimate how serious the problem is based on its possible impact on citizens, safety, public infrastructure, or daily activities.
+// Severity must be exactly one of:
+// Low
+// Medium
+// High
 
-3. priority
-- Decide how urgently the department should handle the complaint.
+// Priority must be exactly one of:
+// Low
+// Medium
+// High
 
-4. department
-- Select the department responsible for resolving the issue.
+// Department must be exactly one of:
+// Electrical Department
+// Water Department
+// Road Department
+// Sanitation Department
+// General Department
 
-5. summary
-- Give a short, clear summary of the complaint.
+// Generate:
 
-6. recommendation
-- Give a practical resolution action that the responsible department should take.
+// 1. category
+// - Identify the main type of infrastructure problem.
 
-7. reason
-- Briefly explain why this category, severity, priority, and department were selected.
+// 2. severity
+// - Estimate how serious the problem is based on its possible impact on citizens, safety, public infrastructure, or daily activities.
 
-Return only valid JSON.
-`;
+// 3. priority
+// - Decide how urgently the department should handle the complaint.
 
+// 4. department
+// - Select the department responsible for resolving the issue.
 
-    // ==================== RETRY SETTINGS ====================
+// 5. summary
+// - Give a short, clear summary of the complaint.
 
-    const maxAttempts = 3;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+// 6. recommendation
+// - Give a practical resolution action that the responsible department should take.
 
-        try {
+// 7. reason
+// - Briefly explain why this category, severity, priority, and department were selected.
 
-            console.log(
-                `Sending report to Gemini... Attempt ${attempt}/${maxAttempts}`
-            );
+// Return only valid JSON.
+// `;
 
 
-            // ====================
-            // GEMINI REQUEST
-            // ====================
+//     // ==================== RETRY SETTINGS ====================
 
-            const response =
-                await ai.models.generateContent({
+//     const maxAttempts = 3;
 
-                    model: "gemini-3.6-flash",
+//     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 
-                    // model: process.env.GEMINI_MODEL,
+//         try {
 
-                    contents: prompt,
+//             console.log(
+//                 `Sending report to Gemini... Attempt ${attempt}/${maxAttempts}`
+//             );
 
-                    config: {
 
-                        responseMimeType:
-                            "application/json",
+//             // ====================
+//             // GEMINI REQUEST
+//             // ====================
 
-                        responseSchema: {
+//             const response =
+//                 await ai.models.generateContent({
 
-                            type: "object",
+//                     model: "gemini-3.6-flash",
 
-                            properties: {
+//                     // model: process.env.GEMINI_MODEL,
 
-                                category: {
-                                    type: "string",
-                                    enum: [
-                                        "Electrical",
-                                        "Water",
-                                        "Road",
-                                        "Sanitation",
-                                        "Other"
-                                    ]
-                                },
+//                     contents: prompt,
 
-                                severity: {
-                                    type: "string",
-                                    enum: [
-                                        "Low",
-                                        "Medium",
-                                        "High"
-                                    ]
-                                },
+//                     config: {
 
-                                priority: {
-                                    type: "string",
-                                    enum: [
-                                        "Low",
-                                        "Medium",
-                                        "High"
-                                    ]
-                                },
+//                         responseMimeType:
+//                             "application/json",
 
-                                department: {
-                                    type: "string",
-                                    enum: [
-                                        "Electrical Department",
-                                        "Water Department",
-                                        "Road Department",
-                                        "Sanitation Department",
-                                        "General Department"
-                                    ]
-                                },
+//                         responseSchema: {
 
-                                summary: {
-                                    type: "string"
-                                },
+//                             type: "object",
 
-                                recommendation: {
-                                    type: "string"
-                                },
+//                             properties: {
 
-                                reason: {
-                                    type: "string"
-                                }
+//                                 category: {
+//                                     type: "string",
+//                                     enum: [
+//                                         "Electrical",
+//                                         "Water",
+//                                         "Road",
+//                                         "Sanitation",
+//                                         "Other"
+//                                     ]
+//                                 },
 
-                            },
+//                                 severity: {
+//                                     type: "string",
+//                                     enum: [
+//                                         "Low",
+//                                         "Medium",
+//                                         "High"
+//                                     ]
+//                                 },
 
-                            required: [
-                                "category",
-                                "severity",
-                                "priority",
-                                "department",
-                                "summary",
-                                "recommendation",
-                                "reason"
-                            ]
+//                                 priority: {
+//                                     type: "string",
+//                                     enum: [
+//                                         "Low",
+//                                         "Medium",
+//                                         "High"
+//                                     ]
+//                                 },
 
-                        }
+//                                 department: {
+//                                     type: "string",
+//                                     enum: [
+//                                         "Electrical Department",
+//                                         "Water Department",
+//                                         "Road Department",
+//                                         "Sanitation Department",
+//                                         "General Department"
+//                                     ]
+//                                 },
 
-                    }
+//                                 summary: {
+//                                     type: "string"
+//                                 },
 
-                });
+//                                 recommendation: {
+//                                     type: "string"
+//                                 },
 
+//                                 reason: {
+//                                     type: "string"
+//                                 }
 
-            // ====================
-            // GEMINI RESPONSE
-            // ====================
+//                             },
 
-            console.log("RAW GEMINI RESPONSE:");
+//                             required: [
+//                                 "category",
+//                                 "severity",
+//                                 "priority",
+//                                 "department",
+//                                 "summary",
+//                                 "recommendation",
+//                                 "reason"
+//                             ]
 
-            console.log(response.text);
+//                         }
 
+//                     }
 
-            // ====================
-            // PARSE JSON
-            // ====================
+//                 });
 
-            const result =
-                JSON.parse(response.text);
 
+//             // ====================
+//             // GEMINI RESPONSE
+//             // ====================
 
-            // ====================
-            // SUCCESS
-            // ====================
+//             console.log("RAW GEMINI RESPONSE:");
 
-            console.log("AI ANALYSIS RESULT:");
+//             console.log(response.text);
 
-            console.log(result);
 
-            console.log(
-                "Gemini analysis successful."
-            );
+//             // ====================
+//             // PARSE JSON
+//             // ====================
 
+//             const result =
+//                 JSON.parse(response.text);
 
-            return result;
 
+//             // ====================
+//             // SUCCESS
+//             // ====================
 
-        } catch (error) {
+//             console.log("AI ANALYSIS RESULT:");
 
-            console.error(
-                `Gemini attempt ${attempt} failed.`
-            );
+//             console.log(result);
 
-            console.error(
-                error.message
-            );
+//             console.log(
+//                 "Gemini analysis successful."
+//             );
 
 
-            // ====================
-            // CHECK TEMPORARY ERROR
-            // ====================
+//             return result;
 
-            const errorMessage =
-                error.message || "";
 
-            const status =
-                error.status;
+//         } catch (error) {
 
+//             console.error(
+//                 `Gemini attempt ${attempt} failed.`
+//             );
 
-            const isTemporaryError =
-                status === 503 ||
-                status === 429 ||
-                errorMessage.includes("503") ||
-                errorMessage.includes("429") ||
-                errorMessage.includes("UNAVAILABLE") ||
-                errorMessage.includes("high demand") ||
-                errorMessage.includes("fetch failed") ||
-                errorMessage.includes("ECONNRESET");
+//             console.error(
+//                 error.message
+//             );
 
 
-            // ====================
-            // RETRY
-            // ====================
+//             // ====================
+//             // CHECK TEMPORARY ERROR
+//             // ====================
 
-            if (
-                isTemporaryError &&
-                attempt < maxAttempts
-            ) {
+//             const errorMessage =
+//                 error.message || "";
 
-                const delay =
-                    attempt * 3000;
+//             const status =
+//                 error.status;
 
-                console.log(
-                    `Temporary Gemini error. Retrying in ${delay / 1000} seconds...`
-                );
 
-                await wait(delay);
+//             const isTemporaryError =
+//                 status === 503 ||
+//                 status === 429 ||
+//                 errorMessage.includes("503") ||
+//                 errorMessage.includes("429") ||
+//                 errorMessage.includes("UNAVAILABLE") ||
+//                 errorMessage.includes("high demand") ||
+//                 errorMessage.includes("fetch failed") ||
+//                 errorMessage.includes("ECONNRESET");
 
-                continue;
 
-            }
+//             // ====================
+//             // RETRY
+//             // ====================
 
+//             if (
+//                 isTemporaryError &&
+//                 attempt < maxAttempts
+//             ) {
 
-            // ====================
-            // FINAL ERROR
-            // ====================
+//                 const delay =
+//                     attempt * 3000;
 
-            console.error(
-                "GEMINI ANALYSIS ERROR:"
-            );
+//                 console.log(
+//                     `Temporary Gemini error. Retrying in ${delay / 1000} seconds...`
+//                 );
 
-            console.error(error);
+//                 await wait(delay);
 
+//                 continue;
 
-            throw new Error(
-                "Gemini report analysis failed: " +
-                error.message
-            );
+//             }
 
-        }
 
-    }
+//             // ====================
+//             // FINAL ERROR
+//             // ====================
 
-}
+//             console.error(
+//                 "GEMINI ANALYSIS ERROR:"
+//             );
 
+//             console.error(error);
 
-module.exports = {
-    analyzeReport
-};
+
+//             throw new Error(
+//                 "Gemini report analysis failed: " +
+//                 error.message
+//             );
+
+//         }
+
+//     }
+
+// }
+
+
+// module.exports = {
+//     analyzeReport
+// };
 
 
 
@@ -1388,3 +1393,149 @@ module.exports = {
 //     analyzeReport
 // };
 
+
+async function analyzeReport(problem, location) {
+
+    if (!problem || !location) {
+        throw new Error("Problem and location are required");
+    }
+
+    const prompt = `
+You are an AI-powered public grievance analysis agent.
+
+Analyze this infrastructure complaint.
+
+Problem: ${problem}
+Location: ${location}
+
+Category must be one of:
+Electrical, Water, Road, Sanitation, Other
+
+Severity must be one of:
+Low, Medium, High
+
+Priority must be one of:
+Low, Medium, High
+
+Department must be one of:
+Electrical Department, Water Department,
+Road Department, Sanitation Department, General Department
+
+Return valid JSON with these fields:
+category, severity, priority, department,
+summary, recommendation, reason.
+`;
+
+    const maxAttempts = 4;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+
+        try {
+
+            console.log(
+                `Gemini request: Attempt ${attempt}/${maxAttempts}`
+            );
+
+            const response = await ai.models.generateContent({
+
+                model: "gemini-3.6-flash",
+
+                contents: prompt,
+
+                config: {
+                    responseMimeType: "application/json",
+
+                    responseSchema: {
+                        type: "object",
+
+                        properties: {
+                            category: {
+                                type: "string",
+                                enum: [
+                                    "Electrical",
+                                    "Water",
+                                    "Road",
+                                    "Sanitation",
+                                    "Other"
+                                ]
+                            },
+
+                            severity: {
+                                type: "string",
+                                enum: ["Low", "Medium", "High"]
+                            },
+
+                            priority: {
+                                type: "string",
+                                enum: ["Low", "Medium", "High"]
+                            },
+
+                            department: {
+                                type: "string",
+                                enum: [
+                                    "Electrical Department",
+                                    "Water Department",
+                                    "Road Department",
+                                    "Sanitation Department",
+                                    "General Department"
+                                ]
+                            },
+
+                            summary: { type: "string" },
+                            recommendation: { type: "string" },
+                            reason: { type: "string" }
+                        },
+
+                        required: [
+                            "category",
+                            "severity",
+                            "priority",
+                            "department",
+                            "summary",
+                            "recommendation",
+                            "reason"
+                        ]
+                    }
+                }
+            });
+
+            if (!response.text) {
+                throw new Error("Gemini returned an empty response");
+            }
+
+            const result = JSON.parse(response.text);
+
+            console.log("Gemini analysis successful");
+
+            return result;
+
+        } catch (error) {
+
+            const message = error.message || "";
+
+            const status = error.status || error.code;
+
+            const temporaryError =
+                [429, 500, 502, 503, 504].includes(Number(status)) ||
+                /429|500|502|503|504|UNAVAILABLE|high demand|RESOURCE_EXHAUSTED/i.test(message);
+
+            console.error(
+                `Gemini attempt ${attempt} failed:`,
+                message
+            );
+
+            if (!temporaryError || attempt === maxAttempts) {
+                throw new Error(
+                    `Gemini report analysis failed: ${message}`
+                );
+            }
+
+            // Exponential backoff: 2s, 4s, 8s
+            const delay = 2000 * Math.pow(2, attempt - 1);
+
+            console.log(`Retrying Gemini in ${delay / 1000} seconds`);
+
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+}
