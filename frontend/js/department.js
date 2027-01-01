@@ -85,17 +85,29 @@ async function loadTasks() {
 
     try {
 
-        const response = await fetch(API, {
+        // const response = await fetch(API, {
+
+        //     headers: {
+
+        //         Authorization:
+        //             "Bearer " + token
+
+        //     }
+
+        // });
+
+
+        const response = await fetch(`${API}/api/tasks`, {
 
             headers: {
-
+        
                 Authorization:
                     "Bearer " + token
-
+        
             }
-
+        
         });
-
+        
 
         const tasks = await response.json();
 
