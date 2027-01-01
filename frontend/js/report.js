@@ -598,7 +598,7 @@
 
 // fetch(`${API}/api/reports`);
 
-const API = "http://localhost:5000/api/reports";
+const API = "https://agentic-ai-backend-ynr9.onrender.com/api/reports";
 
 const token = localStorage.getItem("token");
 const userData = localStorage.getItem("user");
