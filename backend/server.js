@@ -118,11 +118,20 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // CORS CONFIGURATION
+// const allowedOrigins = [
+//     "https://agentic-ai-curiox-frontend.vercel.app",
+//     "https://agentic-ai-curiox-frontend-1t19.vercel.app",
+//     "https://agentic-ai-curiox-frontend-ga9qbgts5-cuiro-x.vercel.app"
+// ];
+
 const allowedOrigins = [
+    "https://agentic-ai-curio-x-8f2968.vercel.app",
+
     "https://agentic-ai-curiox-frontend.vercel.app",
     "https://agentic-ai-curiox-frontend-1t19.vercel.app",
     "https://agentic-ai-curiox-frontend-ga9qbgts5-cuiro-x.vercel.app"
 ];
+
 
 const corsOptions = {
     origin: (origin, callback) => {
