@@ -728,7 +728,7 @@ if (reportForm) {
 
         try {
 
-            const response = await fetch(`${API}/api/reports`, {
+            const response = await fetch( API, {
                 method: "POST",
             
                 headers: {
@@ -762,6 +762,7 @@ if (reportForm) {
             console.log("REPORT SUCCESS:", data);
 
             
+
 
             // ==================== AI RESULT ====================
 
