@@ -505,8 +505,6 @@
 
 
 
-
-
 // require("dotenv").config();
 // console.log("GEMINI MODEL:", process.env.GEMINI_MODEL);
 
@@ -1394,51 +1392,104 @@
 // };
 
 
+
+
+require("dotenv").config();
+
+const { GoogleGenAI } = require("@google/genai");
+
+// ==================== ENVIRONMENT VALIDATION ====================
+
+if (!process.env.GEMINI_API_KEY) {
+    throw new Error("GEMINI_API_KEY is missing in environment variables");
+}
+
+console.log("Gemini model:", process.env.GEMINI_MODEL || "gemini-3.6-flash");
+
+// ==================== GEMINI INITIALIZATION ====================
+
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
+
+// ==================== WAIT FUNCTION ====================
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ==================== AI REPORT ANALYSIS ====================
+
 async function analyzeReport(problem, location) {
 
     if (!problem || !location) {
         throw new Error("Problem and location are required");
     }
 
+    console.log("=================================");
+    console.log("AI REPORT ANALYSIS");
+    console.log("=================================");
+    console.log("Problem:", problem);
+    console.log("Location:", location);
+
+    // ==================== PROMPT ====================
+
     const prompt = `
 You are an AI-powered public grievance analysis agent.
 
-Analyze this infrastructure complaint.
+Analyze the following citizen infrastructure complaint.
 
-Problem: ${problem}
-Location: ${location}
+Problem:
+${problem}
 
-Category must be one of:
+Location:
+${location}
+
+Your job is to understand the complaint and provide an actionable analysis.
+
+Category must be exactly one of:
 Electrical, Water, Road, Sanitation, Other
 
-Severity must be one of:
+Severity must be exactly one of:
 Low, Medium, High
 
-Priority must be one of:
+Priority must be exactly one of:
 Low, Medium, High
 
-Department must be one of:
-Electrical Department, Water Department,
-Road Department, Sanitation Department, General Department
+Department must be exactly one of:
+Electrical Department, Water Department, Road Department,
+Sanitation Department, General Department
 
-Return valid JSON with these fields:
-category, severity, priority, department,
-summary, recommendation, reason.
+Generate:
+
+1. category: Main type of infrastructure problem.
+2. severity: Seriousness based on citizen impact and infrastructure.
+3. priority: How urgently the department should handle it.
+4. department: Responsible department.
+5. summary: Short complaint summary.
+6. recommendation: Practical resolution action.
+7. reason: Brief explanation of the classification.
+
+Return only valid JSON.
 `;
 
-    const maxAttempts = 4;
+    // ==================== RETRY SETTINGS ====================
+
+    const maxAttempts = 3;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
 
         try {
 
             console.log(
-                `Gemini request: Attempt ${attempt}/${maxAttempts}`
+                `Sending report to Gemini... Attempt ${attempt}/${maxAttempts}`
             );
+
+            // ==================== GEMINI REQUEST ====================
 
             const response = await ai.models.generateContent({
 
-                model: "gemini-3.6-flash",
+                model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
 
                 contents: prompt,
 
@@ -1462,12 +1513,20 @@ summary, recommendation, reason.
 
                             severity: {
                                 type: "string",
-                                enum: ["Low", "Medium", "High"]
+                                enum: [
+                                    "Low",
+                                    "Medium",
+                                    "High"
+                                ]
                             },
 
                             priority: {
                                 type: "string",
-                                enum: ["Low", "Medium", "High"]
+                                enum: [
+                                    "Low",
+                                    "Medium",
+                                    "High"
+                                ]
                             },
 
                             department: {
@@ -1481,9 +1540,17 @@ summary, recommendation, reason.
                                 ]
                             },
 
-                            summary: { type: "string" },
-                            recommendation: { type: "string" },
-                            reason: { type: "string" }
+                            summary: {
+                                type: "string"
+                            },
+
+                            recommendation: {
+                                type: "string"
+                            },
+
+                            reason: {
+                                type: "string"
+                            }
                         },
 
                         required: [
@@ -1499,43 +1566,64 @@ summary, recommendation, reason.
                 }
             });
 
-            if (!response.text) {
+            // ==================== RESPONSE VALIDATION ====================
+
+            if (!response || !response.text) {
                 throw new Error("Gemini returned an empty response");
             }
 
+            console.log("RAW GEMINI RESPONSE:");
+            console.log(response.text);
+
             const result = JSON.parse(response.text);
 
-            console.log("Gemini analysis successful");
+            // ==================== SUCCESS ====================
+
+            console.log("AI ANALYSIS RESULT:");
+            console.log(result);
+            console.log("Gemini analysis successful.");
 
             return result;
 
         } catch (error) {
 
-            const message = error.message || "";
+            console.error(`Gemini attempt ${attempt} failed.`);
+            console.error(error.message);
 
+            const errorMessage = error.message || "";
             const status = error.status || error.code;
 
-            const temporaryError =
+            const isTemporaryError =
                 [429, 500, 502, 503, 504].includes(Number(status)) ||
-                /429|500|502|503|504|UNAVAILABLE|high demand|RESOURCE_EXHAUSTED/i.test(message);
+                /429|500|502|503|504|UNAVAILABLE|high demand|fetch failed|ECONNRESET/i.test(errorMessage);
 
-            console.error(
-                `Gemini attempt ${attempt} failed:`,
-                message
-            );
+            // ==================== RETRY ====================
 
-            if (!temporaryError || attempt === maxAttempts) {
-                throw new Error(
-                    `Gemini report analysis failed: ${message}`
+            if (isTemporaryError && attempt < maxAttempts) {
+
+                const delay = attempt * 3000;
+
+                console.log(
+                    `Temporary Gemini error. Retrying in ${delay / 1000} seconds...`
                 );
+
+                await wait(delay);
+                continue;
             }
 
-            // Exponential backoff: 2s, 4s, 8s
-            const delay = 2000 * Math.pow(2, attempt - 1);
+            // ==================== FINAL ERROR ====================
 
-            console.log(`Retrying Gemini in ${delay / 1000} seconds`);
+            console.error("GEMINI ANALYSIS ERROR:", error);
 
-            await new Promise(resolve => setTimeout(resolve, delay));
+            throw new Error(
+                "Gemini report analysis failed: " + error.message
+            );
         }
     }
 }
+
+// ==================== EXPORT FUNCTION ====================
+
+module.exports = {
+    analyzeReport
+};
