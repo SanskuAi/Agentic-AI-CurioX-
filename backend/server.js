@@ -40,7 +40,7 @@ connectDB();
 // app.use(express.json());
 
 
-const cors = require("cors");
+// const cors = require("cors");
 
 app.use(cors({
   origin: "https://agentic-ai-curiox-frontend.vercel.app",
