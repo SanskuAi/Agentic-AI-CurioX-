@@ -54,7 +54,8 @@ if (form) {
 
         try {
             const response = await fetch(
-                `${API}/${taskId}/complete`,
+                // `${API}/${taskId}/complete`,
+                `${API}/api/tasks/${taskId}/complete`,
                 {
                     method: "PUT",
                     headers: {
